@@ -23,8 +23,8 @@ describe("the coding standards", () => {
   });
 
   it("is linked from AGENTS.md, file by file", () => {
-    const claude = readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");
-    for (const f of ["README.md", ...onDisk()]) expect(claude, `AGENTS.md must link docs/standards/${f}`).toContain(`docs/standards/${f}`);
+    const agents = readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");
+    for (const f of ["README.md", ...onDisk()]) expect(agents, `AGENTS.md must link docs/standards/${f}`).toContain(`docs/standards/${f}`);
   });
 
   it("holds no long or short dash characters", () => {

@@ -96,7 +96,7 @@ No app and no table. The crew is files, and this entry reads them.
 - **Master Agent Library roles:** the add-on is any file an `installed` row in `key/key.yaml` names, where the row has `from: master-agent-library@<version>` and lists its `.claude/agents/<id>.md` files, as the library's install writes it. A filename alone never makes a file the add-on. `docs/standards/key.md` gains that `installed` form as a shared edit, with `checkInstalled` accepting it, test first, and the canon primer names it.
 - **Your own build roles:** `key/build-roles/<name>.md`, with its row in the `build_roles` list in `key/key.yaml`. Its twin, `.claude/agents/own-<name>.md`, is the same file placed where Claude Code finds it, written only by `npm run agents -- crew --sync`, and the twin check fails when the two differ.
 - **When your own roles take part:** the `when` on each role's row: `named`, `screens` or `every`. [The runner](../../runner/run.md) reads it at stage 4.
-- **Any other agent of yours:** any other file in `.claude/agents/` is yours, as the Foundation's `CLAUDE.md` allows. The page shows it under Yours, used when you ask for it by name.
+- **Any other agent of yours:** any other file in `.claude/agents/` is yours, as the Foundation's `AGENTS.md` allows. The page shows it under Yours, used when you ask for it by name.
 - **Which entries call on each crew role:** the `crew` lists in the dictionary's entries in `ninja/`, read, never copied.
 
 What the entry builds at Essentials:
