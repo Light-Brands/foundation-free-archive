@@ -41,6 +41,7 @@ export default defineConfig({
     gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
     env: {
       VERCEL: "1",
+      FOUNDATION_START_PAGE: "1",
       VERCEL_GIT_REPO_OWNER: "harbor-studio",
       VERCEL_GIT_REPO_SLUG: "command-center",
       FOUNDATION_PIN: "246810",
