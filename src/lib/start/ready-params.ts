@@ -19,7 +19,7 @@ export function readyParams(q: Q) {
 
   const repoUrl = one(q, "repository-url");
   const m = repoUrl?.match(/^https:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?\/?$/);
-  const repo = m && m[2] !== "." && m[2] !== ".." ? `${m[1]}/${m[2]}` : null;
+  const repo = m && ![".", "..", ".git"].includes(m[2]) ? `${m[1]}/${m[2]}` : null;
 
   const dash = one(q, "project-dashboard-url");
   let dashboardUrl: string | null = null;
@@ -41,4 +41,12 @@ export function deployTrusted(raw: string | null, now: number = Date.now()): boo
   if (!raw || !/^\d{1,15}$/.test(raw)) return false;
   const age = now - Number(raw);
   return age >= 0 && age < DEPLOY_TRUST_MS;
+}
+
+/** True when the page we came from is vercel.com or a subdomain, over https. A missing referrer is false. */
+export function fromVercel(referrer: string): boolean {
+  try {
+    const u = new URL(referrer);
+    return u.protocol === "https:" && (u.hostname === "vercel.com" || u.hostname.endsWith(".vercel.com"));
+  } catch { return false; }
 }

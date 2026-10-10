@@ -25,11 +25,31 @@ test("after pressing Deploy, the ready page opens the member's site and reposito
   await page.route("https://vercel.com/**", (route) => route.abort());
   await page.goto(`${BASE}/start`);
   await page.getByRole("link", { name: /deploy/i }).click().catch(() => {});
-  await page.goto(GOOD);
+  await page.goto(GOOD, { referer: "https://vercel.com/" });
   await expect(page.getByRole("link", { name: "Open my command center" })).toHaveAttribute("href", "https://command-center-abc.vercel.app");
   await expect(page.getByText("Check this is yours.")).toBeVisible();
   const claude = await page.getByRole("link", { name: "Open in Claude" }).getAttribute("href");
   expect(new URL(claude!).searchParams.get("repositories")).toBe("harbor-studio/command-center");
+});
+
+test("a fresh Deploy click without a Vercel referrer stays untrusted", async ({ page }) => {
+  await page.route("https://vercel.com/**", (route) => route.abort());
+  await page.goto(`${BASE}/start`);
+  await page.getByRole("link", { name: /deploy/i }).click().catch(() => {});
+  await page.goto(GOOD);
+  await expect(page.getByRole("heading", { name: "Find your command center" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open my command center" })).toHaveCount(0);
+});
+
+test("the Deploy click counts once", async ({ page }) => {
+  await page.route("https://vercel.com/**", (route) => route.abort());
+  await page.goto(`${BASE}/start`);
+  await page.getByRole("link", { name: /deploy/i }).click().catch(() => {});
+  await page.goto(GOOD, { referer: "https://vercel.com/" });
+  await expect(page.getByRole("link", { name: "Open my command center" })).toBeVisible();
+  await page.goto(PHISH, { referer: "https://vercel.com/" });
+  await expect(page.getByRole("heading", { name: "Find your command center" })).toBeVisible();
+  await expect(page.locator("a[href*='phish.vercel.app']")).toHaveCount(0);
 });
 
 test("a Deploy click older than 60 minutes is untrusted", async ({ browser }) => {

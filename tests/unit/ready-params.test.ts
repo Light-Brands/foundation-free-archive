@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readyParams, deployTrusted } from "@/lib/start/ready-params";
+import { readyParams, deployTrusted, fromVercel } from "@/lib/start/ready-params";
 
 describe("readyParams", () => {
   it("reads what Vercel appends", () => {
@@ -35,6 +35,7 @@ describe("readyParams", () => {
     expect(readyParams({ "repository-url": "https://github.com/a/." }).repo).toBeNull();
     expect(readyParams({ "repository-url": "https://github.com/a/.." }).repo).toBeNull();
     expect(readyParams({ "repository-url": "https://github.com/-a/b" }).repo).toBeNull();
+    expect(readyParams({ "repository-url": "https://github.com/a/.git" }).repo).toBeNull();
   });
 });
 
@@ -48,5 +49,17 @@ describe("deployTrusted", () => {
     expect(deployTrusted(String(now - 61 * 60_000), now)).toBe(false);
     expect(deployTrusted(String(now + 60_000), now)).toBe(false);
     expect(deployTrusted("abc", now)).toBe(false);
+  });
+});
+
+describe("fromVercel", () => {
+  it("accepts https vercel.com and its subdomains", () => {
+    expect(fromVercel("https://vercel.com/new/clone?x=1")).toBe(true);
+    expect(fromVercel("https://www.vercel.com/")).toBe(true);
+  });
+  it("rejects everything else", () => {
+    for (const r of ["", "https://evil.vercel.app/", "https://vercel.com.evil.example/", "http://vercel.com/", "garbage", "https://notvercel.com/"]) {
+      expect(fromVercel(r)).toBe(false);
+    }
   });
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AssistantDoors } from "@/components/AssistantDoors";
-import { DEPLOY_MARK, deployTrusted } from "@/lib/start/ready-params";
+import { DEPLOY_MARK, deployTrusted, fromVercel } from "@/lib/start/ready-params";
 
 type Props = { siteUrl: string | null; dashboardUrl: string | null; repo: string | null };
 
@@ -15,7 +15,11 @@ export function ReadyView({ siteUrl, dashboardUrl, repo }: Props) {
 
   useEffect(() => {
     let ok = false;
-    try { ok = deployTrusted(window.localStorage.getItem(DEPLOY_MARK)); } catch { /* untrusted */ }
+    // One use: the genuine redirect from Vercel arrives first, so a later crafted link finds no marker.
+    try {
+      ok = deployTrusted(window.localStorage.getItem(DEPLOY_MARK)) && fromVercel(document.referrer);
+    } catch { /* untrusted */ }
+    try { window.localStorage.removeItem(DEPLOY_MARK); } catch { /* fine */ }
     setTrusted(ok);
     if (ok) { try { window.localStorage.setItem("foundation.start.deployed", "1"); } catch { /* fine */ } }
   }, []);
