@@ -87,3 +87,41 @@ describe("readEnv", () => {
     expect(readFileSync(path.join(process.cwd(), "src/lib/db/postgres.ts"), "utf8").startsWith('import "server-only";')).toBe(true);
   });
 });
+
+describe("readEnv on a fresh deploy", () => {
+  const neon = "postgresql://u:p@ep-a-1.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+  it("reads Neon's DATABASE_URL when FOUNDATION_DATABASE_URL is unset, upgraded", () => {
+    const env = readEnv({ DATABASE_URL: neon, FOUNDATION_PIN: "246810" }, "b".repeat(64));
+    expect(env.databaseUrl).toContain("sslmode=verify-full");
+    expect(env.databaseProblem).toBeNull();
+  });
+  it("prefers FOUNDATION_DATABASE_URL over DATABASE_URL", () => {
+    const own = "postgresql://u:p@ep-own.neon.tech/db?sslmode=verify-full";
+    const env = readEnv({ FOUNDATION_DATABASE_URL: own, DATABASE_URL: neon }, "b".repeat(64));
+    expect(env.databaseUrl).toBe(own);
+  });
+  it("derives a stable secret from the database address when FOUNDATION_SECRET is unset", () => {
+    const a = readEnv({ DATABASE_URL: neon }, "b".repeat(64));
+    const b = readEnv({ DATABASE_URL: neon }, "c".repeat(64));
+    expect(a.secret).toMatch(/^[0-9a-f]{64}$/);
+    expect(a.secret).toBe(b.secret);
+    expect(a.fixedSecret).toBe(a.secret);
+    expect(a.secretExplicit).toBe(false);
+    expect(a.secret).not.toContain("neon");
+  });
+  it("gives a different secret for a different database", () => {
+    const other = neon.replace("ep-a-1", "ep-b-2");
+    expect(readEnv({ DATABASE_URL: neon }, "b".repeat(64)).secret).not.toBe(readEnv({ DATABASE_URL: other }, "b".repeat(64)).secret);
+  });
+  it("still lets an explicit FOUNDATION_SECRET win", () => {
+    const s = "e".repeat(40);
+    const env = readEnv({ DATABASE_URL: neon, FOUNDATION_SECRET: s }, "b".repeat(64));
+    expect(env.secret).toBe(s);
+    expect(env.secretExplicit).toBe(true);
+  });
+  it("keeps the build secret and no fixed secret with no database", () => {
+    const env = readEnv({}, "b".repeat(64));
+    expect(env.secret).toBe("b".repeat(64));
+    expect(env.fixedSecret).toBeNull();
+  });
+});

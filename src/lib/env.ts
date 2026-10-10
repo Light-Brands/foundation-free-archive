@@ -1,4 +1,6 @@
 import "server-only";
+import { createHmac } from "node:crypto";
+import { normalizeHostedUrl } from "@/lib/db/hosted-url";
 import { BUILD_SECRET } from "@/generated/build-secret";
 import { cleanChiefName } from "@/lib/validate";
 
@@ -58,9 +60,13 @@ export function readEnv(e: Record<string, string | undefined> = process.env, bui
   const cron = e.CRON_SECRET?.trim() ?? "";
   const fixed = e.FOUNDATION_SECRET?.trim() ?? "";
   const pinProblem = raw === "" ? "missing" : PIN_FORMAT.test(raw) ? null : "invalid";
-  const dbRaw = e.FOUNDATION_DATABASE_URL?.trim() ?? "";
+  // FOUNDATION_DATABASE_URL first; then the address the Neon integration sets on a one click deploy.
+  const dbRaw = normalizeHostedUrl((e.FOUNDATION_DATABASE_URL?.trim() || e.DATABASE_URL?.trim()) ?? "");
   const dbOk = /^postgres(ql)?:\/\/\S+$/.test(dbRaw);
   const dbInsecure = dbOk && insecureSslMode(dbRaw);
+  // With no FOUNDATION_SECRET, a hosted database's own address keys the secret: secret, unique, stable across redeploys.
+  const hosted = dbOk && !dbInsecure ? dbRaw : "";
+  const derived = hosted ? createHmac("sha256", hosted).update("foundation:secret:v1").digest("hex") : "";
   let supabaseUrl: string | null = null;
   try {
     const u = new URL(e.FOUNDATION_SUPABASE_URL?.trim() ?? "");
@@ -71,8 +77,8 @@ export function readEnv(e: Record<string, string | undefined> = process.env, bui
     pin: pinProblem ? null : raw,
     pinProblem,
     // A FOUNDATION_SECRET under 32 characters counts as unset everywhere, session signing included.
-    secret: fixed.length >= FIXED_SECRET_MIN ? fixed : buildSecret,
-    fixedSecret: fixed.length >= FIXED_SECRET_MIN ? fixed : null,
+    secret: fixed.length >= FIXED_SECRET_MIN ? fixed : derived || buildSecret,
+    fixedSecret: fixed.length >= FIXED_SECRET_MIN ? fixed : derived || null,
     onVercel: e.VERCEL === "1",
     clientIpHeader: /^[A-Za-z0-9-]{1,64}$/.test(e.FOUNDATION_CLIENT_IP_HEADER?.trim() ?? "") ? (e.FOUNDATION_CLIENT_IP_HEADER as string).trim().toLowerCase() : null,
     businessName: e.FOUNDATION_BUSINESS_NAME?.trim() || "Your business",
