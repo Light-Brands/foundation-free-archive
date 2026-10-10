@@ -31,8 +31,13 @@ describe("assistant doors", () => {
       expect(new URL(href).protocol).toBe("https:");
     }
   });
-  it("never puts an invalid repository into a link", () => {
-    for (const d of DOORS) expect(d.open("bad repo/<script>", FIRST_MESSAGE).href).not.toContain("<script>");
+  it("never puts an invalid repository into a link, and keeps a valid one exactly", () => {
+    const claude = doorById("claude")!;
+    for (const bad of ["bad repo/<script>", "a/..", "a/.", ""]) {
+      expect(new URL(claude.open(bad, FIRST_MESSAGE).href).searchParams.get("repositories")).toBeNull();
+    }
+    const ok = new URL(claude.open("harbor-studio/command-center", FIRST_MESSAGE).href);
+    expect(ok.searchParams.get("repositories")).toBe("harbor-studio/command-center");
   });
   it("first message points at AGENTS.md", () => {
     expect(FIRST_MESSAGE).toBe("Read AGENTS.md, then walk me through my first session.");

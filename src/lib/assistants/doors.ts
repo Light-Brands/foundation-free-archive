@@ -19,7 +19,7 @@ export const COST_LESSON = [
 ];
 
 const REPO = /^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/;
-const safeRepo = (repo: string | null) => (repo && REPO.test(repo) ? repo : null);
+const safeRepo = (repo: string | null) => (repo && REPO.test(repo) && !/\/\.+$/.test(repo) ? repo : null);
 const q = (pairs: Record<string, string>) => new URLSearchParams(pairs).toString().replace(/\+/g, "%20");
 const startPage = (href: string) => () => ({ href, prefilled: false });
 const CHECKED = "2026-10-10";
@@ -39,7 +39,7 @@ export const DOORS: Door[] = [
   },
   {
     id: "codex", name: "ChatGPT Codex", company: "OpenAI", placement: "strong",
-    plan: "ChatGPT Plus", monthly: "$20 a month, or Pro from $100 a month", free: "Free plan, light use",
+    plan: "ChatGPT Plus", monthly: "$20 a month, or Pro from $100 a month", free: "Included on the Free plan, with limits",
     pricingUrl: "https://developers.openai.com/codex/pricing", priceChecked: CHECKED,
     connect: ["Sign in to ChatGPT and open Codex.", "Choose Work in Cloud, press Connect GitHub and allow your command-center repository."],
     open: startPage("https://chatgpt.com/codex"),
@@ -54,7 +54,7 @@ export const DOORS: Door[] = [
   {
     id: "jules", name: "Jules", company: "Google", placement: "more",
     plan: "Jules free plan", monthly: "$0, or Google AI Pro at $19.99 a month", free: "15 tasks a day",
-    pricingUrl: "https://jules.google/docs/usage-limits/", priceChecked: CHECKED,
+    pricingUrl: "https://one.google.com/about/google-ai-plans/", priceChecked: CHECKED,
     connect: ["Sign in with your Google account.", "Press Connect to GitHub account and allow your command-center repository."],
     open: startPage("https://jules.google.com"),
   },

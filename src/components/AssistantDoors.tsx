@@ -1,6 +1,6 @@
 import { COST_LESSON, DOORS, FIRST_MESSAGE, type Door, type DoorId } from "@/lib/assistants/doors";
 
-type Props = { repo: string | null; chosen: DoorId | null; onChoose?: (id: DoorId) => void };
+type Props = { repo: string | null; chosen: DoorId | null };
 
 function Card({ door, repo, chosen, large }: { door: Door; repo: string | null; chosen: boolean; large: boolean }) {
   const { href, prefilled } = door.open(repo, FIRST_MESSAGE);
