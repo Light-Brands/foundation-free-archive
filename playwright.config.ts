@@ -29,6 +29,8 @@ export default defineConfig({
       FOUNDATION_DATABASE_URL: "",
       FOUNDATION_SUPABASE_URL: "",
       FOUNDATION_SUPABASE_SECRET_KEY: "",
+      // .env.local may name the chief of staff, which would seed the profile and change every prompt.
+      FOUNDATION_CHIEF_NAME: "",
     },
   },
   // A deployed-like session on the same build: Vercel settings name the repo, and no folder is known on the server.
@@ -52,6 +54,8 @@ export default defineConfig({
       FOUNDATION_DATABASE_URL: "",
       FOUNDATION_SUPABASE_URL: "",
       FOUNDATION_SUPABASE_SECRET_KEY: "",
+      // .env.local may name the chief of staff, which would seed the profile and change every prompt.
+      FOUNDATION_CHIEF_NAME: "",
     },
   },
   // A deployed site with no PIN set: the sign-in page explains the fix in Vercel's terms.
@@ -73,6 +77,8 @@ export default defineConfig({
       FOUNDATION_DATABASE_URL: "",
       FOUNDATION_SUPABASE_URL: "",
       FOUNDATION_SUPABASE_SECRET_KEY: "",
+      // .env.local may name the chief of staff, which would seed the profile and change every prompt.
+      FOUNDATION_CHIEF_NAME: "",
     },
   }],
 });
