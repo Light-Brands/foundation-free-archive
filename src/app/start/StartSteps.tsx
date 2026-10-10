@@ -1,18 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { DEPLOY_NONCE } from "@/lib/start/ready-params";
 import { deployUrl, START_ORIGIN } from "@/lib/start/deploy-url";
 
 const ACCOUNTS = "foundation.start.accounts";
 const DEPLOYED = "foundation.start.deployed";
 
-// Progress lives in this browser only. Storage can be blocked, so every read and write is guarded.
+// Progress lives in this browser only. Storage can be blocked, so every read and write is guarded. A step ticked while storage is blocked is remembered here for the life of the page.
+const memory = new Set<string>();
 function read(key: string): boolean {
+  if (memory.has(key)) return true;
   try { return window.localStorage.getItem(key) === "1"; } catch { return false; }
 }
+// The write also tells this tab's subscribers, because the browser's storage event only reaches other tabs.
+const listeners = new Set<() => void>();
 function write(key: string) {
+  memory.add(key);
   try { window.localStorage.setItem(key, "1"); } catch { /* the page works without memory */ }
+  listeners.forEach((l) => l());
+}
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+// Server and first hydration render both see false, so markup matches; the browser value follows.
+function useStored(key: string): boolean {
+  return useSyncExternalStore(subscribe, () => read(key), () => false);
 }
 
 function Light({ on }: { on: boolean }) {
@@ -39,13 +57,8 @@ function goDeploy(e: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 export function StartSteps({ deploy }: { deploy: string }) {
-  const [accounts, setAccounts] = useState(false);
-  const [deployed, setDeployed] = useState(false);
-
-  useEffect(() => {
-    setAccounts(read(ACCOUNTS));
-    setDeployed(read(DEPLOYED));
-  }, []);
+  const accounts = useStored(ACCOUNTS);
+  const deployed = useStored(DEPLOYED);
 
   return (
     <ol className="mt-10 space-y-8">
@@ -57,7 +70,7 @@ export function StartSteps({ deploy }: { deploy: string }) {
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => { write(ACCOUNTS); setAccounts(true); }}
+              onClick={() => write(ACCOUNTS)}
               className={`${pill} bg-highlight text-on-highlight`}
             >
               Yes, I&apos;m ready

@@ -93,3 +93,13 @@ test("the start page is not found where it is switched off", async ({ page }) =>
   const res = await page.goto("http://localhost:3100/start");
   expect(res?.status()).toBe(404);
 });
+
+test("ticking the accounts step lights it now and after a reload", async ({ page }) => {
+  await page.goto(`${BASE}/start`);
+  const light = page.locator("li").first().locator("span[aria-hidden]");
+  await expect(light).not.toHaveClass(/bg-highlight/);
+  await page.getByRole("button", { name: /ready/i }).click();
+  await expect(light).toHaveClass(/bg-highlight/);
+  await page.reload();
+  await expect(light).toHaveClass(/bg-highlight/);
+});
