@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readyParams } from "@/lib/start/ready-params";
+import { readyParams, deployTrusted } from "@/lib/start/ready-params";
 
 describe("readyParams", () => {
   it("reads what Vercel appends", () => {
@@ -26,5 +26,27 @@ describe("readyParams", () => {
   });
   it("ignores repeated values", () => {
     expect(readyParams({ "project-name": ["a", "b"] }).projectName).toBeNull();
+  });
+  it("accepts a .git suffix and a trailing slash", () => {
+    expect(readyParams({ "repository-url": "https://github.com/a/b.git/" }).repo).toBe("a/b");
+    expect(readyParams({ "repository-url": "https://github.com/a/b/" }).repo).toBe("a/b");
+  });
+  it("rejects dot names and owners starting with a hyphen", () => {
+    expect(readyParams({ "repository-url": "https://github.com/a/." }).repo).toBeNull();
+    expect(readyParams({ "repository-url": "https://github.com/a/.." }).repo).toBeNull();
+    expect(readyParams({ "repository-url": "https://github.com/-a/b" }).repo).toBeNull();
+  });
+});
+
+describe("deployTrusted", () => {
+  const now = 10_000_000_000;
+  it("trusts a Deploy click under 60 minutes old", () => {
+    expect(deployTrusted(String(now - 59 * 60_000), now)).toBe(true);
+  });
+  it("does not trust a missing, old, future or garbled marker", () => {
+    expect(deployTrusted(null, now)).toBe(false);
+    expect(deployTrusted(String(now - 61 * 60_000), now)).toBe(false);
+    expect(deployTrusted(String(now + 60_000), now)).toBe(false);
+    expect(deployTrusted("abc", now)).toBe(false);
   });
 });

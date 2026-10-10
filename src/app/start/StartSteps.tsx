@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DEPLOY_MARK } from "@/lib/start/ready-params";
 
 const ACCOUNTS = "foundation.start.accounts";
 const DEPLOYED = "foundation.start.deployed";
@@ -59,7 +60,7 @@ export function StartSteps({ deploy }: { deploy: string }) {
         <div>
           <h2 className="text-xl text-ink">2. Deploy</h2>
           <p className="mt-1 text-ink-muted">One button copies the command center into your GitHub, puts it live on your Vercel and gives it its own database. You choose a PIN and type your business name.</p>
-          <a href={deploy} className={`${pill} mt-4 bg-highlight text-on-highlight`}>
+          <a href={deploy} onClick={() => { try { window.localStorage.setItem(DEPLOY_MARK, String(Date.now())); } catch { /* fine */ } }} className={`${pill} mt-4 bg-highlight text-on-highlight`}>
             Deploy my command center
           </a>
         </div>
