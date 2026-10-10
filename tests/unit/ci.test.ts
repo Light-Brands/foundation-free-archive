@@ -15,6 +15,12 @@ describe("the CI workflow", () => {
   it("never runs a fork's code with the repository's secrets", () => {
     expect(JSON.stringify(ci.on)).not.toContain("pull_request_target");
   });
+  it("checks assistant prices as a warning that never fails the build", () => {
+    const step = ci.jobs.check.steps.find((s: { name?: string }) => s.name === "Assistant prices are current");
+    expect(step).toBeDefined();
+    expect(step.run).toBe("npx tsx scripts/check-door-prices.mjs");
+    expect(step["continue-on-error"]).toBe(true);
+  });
   it("has Dependabot watching actions and npm", () => {
     expect(existsSync(".github/dependabot.yml")).toBe(true);
     const d = parse(readFileSync(".github/dependabot.yml", "utf8"));
