@@ -26,3 +26,10 @@ test("the delete key takes back one digit", async ({ page }) => {
   await page.getByRole("button", { name: "Delete last digit" }).click();
   await expect(pin).toHaveValue("24");
 });
+
+test("a deployed site with no PIN shows the Vercel steps and no terminal", async ({ page }) => {
+  await page.goto("http://localhost:3102/admin/login");
+  await expect(page.getByRole("list", { name: "Set your PIN on Vercel" })).toBeVisible();
+  await expect(page.getByText("Environment Variables", { exact: false })).toBeVisible();
+  await expect(page.getByText(/terminal/i)).toHaveCount(0);
+});

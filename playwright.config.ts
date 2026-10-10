@@ -52,5 +52,26 @@ export default defineConfig({
       FOUNDATION_SUPABASE_URL: "",
       FOUNDATION_SUPABASE_SECRET_KEY: "",
     },
+  },
+  // A deployed site with no PIN set: the sign-in page explains the fix in Vercel's terms.
+  {
+    command: "npm run start -- -p 3102",
+    url: "http://localhost:3102/gate",
+    timeout: 60_000,
+    reuseExistingServer: false,
+    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
+    env: {
+      VERCEL: "1",
+      VERCEL_GIT_REPO_OWNER: "harbor-studio",
+      VERCEL_GIT_REPO_SLUG: "command-center",
+      FOUNDATION_PIN: "",
+      FOUNDATION_SECRET: "e2e-only-secret-of-at-least-32-characters",
+      FOUNDATION_BUSINESS_NAME: "Harbor Studio",
+      FOUNDATION_DATA_DIR: ".data/e2e-nopin",
+      FOUNDATION_KEY_ROOT: ".data/e2e-nopin-key",
+      FOUNDATION_DATABASE_URL: "",
+      FOUNDATION_SUPABASE_URL: "",
+      FOUNDATION_SUPABASE_SECRET_KEY: "",
+    },
   }],
 });

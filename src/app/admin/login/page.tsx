@@ -5,6 +5,7 @@ import { loadBrand, loadProfile } from "@/lib/data/safe";
 import { RepoProvider } from "@/components/RepoProvider";
 import { publicWhere } from "@/lib/claude/repo";
 import { PromptBox } from "@/components/PromptBox";
+import { vercelPinSteps } from "@/lib/setup/pin-help";
 import { Keypad } from "./Keypad";
 import { Monogram } from "@/components/frame/Monogram";
 import s from "./chamber.module.css";
@@ -60,7 +61,15 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
                     ? "Your command center is deployed. One step left: set your PIN."
                     : "Your PIN needs to be 6 to 12 digits. One quick change and you are in."}
                 </p>
-                <RepoProvider value={where}><PromptBox name="setup/set-pin" title="Set your PIN with Claude" learn={false} webReason="Open this from your command center after you sign in, or copy the prompt." /></RepoProvider>
+                {env.onVercel ? (
+                  <ol className="list-decimal space-y-2 pl-5 text-admin-text" aria-label="Set your PIN on Vercel">
+                    {vercelPinSteps(process.env.VERCEL_PROJECT_PRODUCTION_URL ?? null).map((st) => (
+                      <li key={st.text}>{st.href ? <a className="underline" href={st.href} target="_blank" rel="noreferrer">{st.text}</a> : st.text}</li>
+                    ))}
+                  </ol>
+                ) : (
+                  <RepoProvider value={where}><PromptBox name="setup/set-pin" title="Set your PIN with Claude" learn={false} webReason="Open this from your command center after you sign in, or copy the prompt." /></RepoProvider>
+                )}
               </div>
             ) : (
               <Keypad next={safeNext(next)} />
