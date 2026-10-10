@@ -42,7 +42,7 @@ export default async function SetupPage() {
         lede={<>Each step adds something real to your command center. Do it yourself with a prompt for Claude, or have Light Brands set it up.</>}
       />
       <section aria-labelledby="live-h" className="surface p-card">
-        <h2 id="live-h" className="text-lg text-admin-ink">You&apos;re live</h2>
+        <h2 id="live-h" className="text-lg text-admin-ink">{lights.every((l) => l.state === "done") ? "You're live" : "Almost live"}</h2>
         <ul className="mt-3 space-y-3">
           {lights.map((l) => (
             <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -53,10 +53,7 @@ export default async function SetupPage() {
           ))}
         </ul>
       </section>
-      <section aria-labelledby="assistant-h" className="space-y-3">
-        <h2 id="assistant-h" className="text-lg text-admin-ink">Pick your assistant</h2>
-        <AssistantDoors repo={repo} chosen={chosen} choose={chooseDoorAction} />
-      </section>
+      <AssistantDoors repo={repo} chosen={chosen} choose={chooseDoorAction} />
       <ol className="space-y-4">
         {steps.map((s, i) => (
           <li key={s.id} className="surface p-card">

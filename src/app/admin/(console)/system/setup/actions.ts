@@ -3,9 +3,9 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { PREVIEW_MESSAGE } from "@/lib/data/profile";
 import { hasSession } from "@/lib/auth/session";
+import type { ActionResult } from "@/lib/assistants/result";
 import { setChosenDoor } from "@/lib/assistants/choice";
 
-export type ActionResult = { ok: boolean; message: string };
 
 export async function chooseDoorAction(form: FormData): Promise<ActionResult> {
   if (!(await hasSession())) return { ok: false, message: "Your session ended. Enter your PIN again to save." };

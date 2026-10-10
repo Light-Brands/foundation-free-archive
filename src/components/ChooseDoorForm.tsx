@@ -1,7 +1,6 @@
 "use client";
 import { useActionState } from "react";
-
-type Result = { ok: boolean; message: string };
+import type { ActionResult as Result } from "@/lib/assistants/result";
 export type ChooseAction = (form: FormData) => Promise<Result>;
 
 // The small form beside a door's open button. It says what happened, including the preview message with no database.

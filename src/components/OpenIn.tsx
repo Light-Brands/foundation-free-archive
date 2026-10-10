@@ -3,10 +3,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { CopyButton } from "@/components/CopyButton";
-import { Check, ChevronDown, Folder, GitBranch, Sparkles } from "@/components/frame/icons";
+import { Check, ChevronDown, ExternalLink, Folder, GitBranch, Sparkles } from "@/components/frame/icons";
 import { useRepo, type ChosenDoor } from "@/components/RepoProvider";
 import { LIMIT, openInLink, TARGETS, TARGET_HINT, TARGET_LABEL, type Target } from "@/lib/claude/open-in";
 import { markOpened, readDefault, readFolder, writeDefault, writeFolder } from "@/lib/claude/default";
+import { doorById } from "@/lib/assistants/doors";
+import { copyText } from "@/lib/copy-text";
 import { browserStore, notify, subscribe } from "@/lib/claude/browser-store";
 
 const readTarget = () => readDefault(browserStore());
@@ -63,7 +65,10 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
 }) {
   const { repo, folder: provided, label: repoLabel, door: ctxDoor } = useRepo();
   const chosenDoor = doorProp ?? ctxDoor ?? null;
-  const other = chosenDoor && chosenDoor.id !== "claude" ? chosenDoor : null;
+  const def = chosenDoor && chosenDoor.id !== "claude" ? doorById(chosenDoor.id) : undefined;
+  // The chosen door opens with this page's own prompt. A door that cannot prefill gets the prompt on the clipboard.
+  const other = def ? { name: def.name, ...def.open(repo, prompt) } : null;
+  const [doorNote, setDoorNote] = useState("");
   const savedTarget = useSyncExternalStore(subscribe, readTarget, serverTarget);
   const savedFolder = useSyncExternalStore(subscribe, readStoredFolder, serverFolder);
   const narrow = useSyncExternalStore(subscribeNarrow, readNarrow, serverNarrow);
@@ -222,6 +227,12 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
   const opened = () => {
     if (markOpened(browserStore())) notify();
   };
+  const openedDoor = () => {
+    opened();
+    if (!other || other.prefilled) return;
+    // Started inside the click, so the browser allows the copy; the link then opens the door's page.
+    void copyText(prompt).then((r) => setDoorNote(r.ok ? `Prompt copied, paste it in ${other.name}` : r.message));
+  };
 
   const look = primary ? "btn-primary" : "btn-quiet";
   const text = other ? (compact ? (mainLabel ?? other.name) : `Open in ${other.name}`) : compact ? (mainLabel ?? "Claude") : `Open in ${TARGET_LABEL[target]}`;
@@ -229,8 +240,8 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
   const size = compact ? " btn-sm" : " md:min-h-11";
   const askFolder = !folder && target !== "web";
   const fallback = repoLabel === "your Foundation";
-  const mainName = asIcon ? { "aria-label": "Open Claude" } : {};
-  const mainBody = asIcon ? <Sparkles aria-hidden className="h-5 w-5" /> : text;
+  const mainName = asIcon ? { "aria-label": other ? `Open ${other.name}` : "Open Claude" } : {};
+  const mainBody = asIcon ? (other ? <ExternalLink aria-hidden className="h-5 w-5" /> : <Sparkles aria-hidden className="h-5 w-5" />) : text;
   const PlaceIcon = target === "web" ? GitBranch : Folder;
   // The repo chip: a visible edge so the sentence's period sits flush against it.
   // With no repo known it names the folder in plain words, in the same chip.
@@ -283,9 +294,9 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
       <ul id={menuId} role="menu" aria-label="Open in" className="divide-y divide-admin-line" onKeyDown={onMenuKey}>
         {other && (
           <li role="none" className="py-0.5">
-            <a role="menuitem" href={other.href} target="_blank" rel="noreferrer" onClick={opened}
+            <a role="menuitemradio" aria-checked="true" tabIndex={0} href={other.href} target="_blank" rel="noreferrer" onClick={openedDoor}
               className="menu-row grid min-h-11 w-full grid-cols-[1rem_1fr] gap-x-2.5 rounded-control px-2.5 py-2 text-left text-sm text-admin-ink">
-              <span aria-hidden />
+              <span aria-hidden className="flex h-5 items-center text-accent"><Check className="size-4" strokeWidth={2.5} /></span>
               <span className="font-medium">Open in {other.name}</span>
             </a>
           </li>
@@ -337,7 +348,7 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
       <div className="flex flex-wrap items-center gap-3">
         <div ref={anchor} className={`${asIcon ? "" : "relative "}inline-flex items-stretch`}>
           {other ? (
-            <a ref={mainRef} href={other.href} target="_blank" rel="noreferrer" onClick={opened} className={`${look} rounded-r-none${size}${asIcon ? " min-h-11 min-w-11 justify-center px-2" : ""}`} {...mainName}>{mainBody}</a>
+            <a ref={mainRef} href={other.href} target="_blank" rel="noreferrer" onClick={openedDoor} className={`${look} rounded-r-none${size}${asIcon ? " min-h-11 min-w-11 justify-center px-2" : ""}`} {...mainName}>{mainBody}</a>
           ) : main.ok ? (
             <a ref={mainRef} href={main.href} onClick={opened} className={`${look} rounded-r-none${size}${asIcon ? " min-h-11 min-w-11 justify-center px-2" : ""}`} {...mainName}>{mainBody}</a>
           ) : (
@@ -373,6 +384,7 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
         </div>
         {!compact && !copyInMenu && <CopyButton text={prompt} className="md:min-h-11" onCopied={opened} />}
       </div>
+      {other && <p role="status" className="mt-2 text-xs text-admin-muted empty:hidden">{doorNote}</p>}
       {!compact && (
         <div className="mt-2">{repoLine}</div>
       )}

@@ -8,7 +8,6 @@ import { repoWhere, localFolder } from "@/lib/claude/repo";
 import { headers } from "next/headers";
 import { getDb } from "@/lib/db";
 import { getChosenDoor } from "@/lib/assistants/choice";
-import { doorById, FIRST_MESSAGE } from "@/lib/assistants/doors";
 import { chiefName } from "@/lib/dictionary/prompt";
 
 export const dynamic = "force-dynamic";
@@ -21,12 +20,11 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   const host = (await headers()).get("host");
   const where = { ...found, folder: localFolder(found.folder, host, process.env.VERCEL === "1") };
   // The assistant the owner chose leads the Open in button. Preview or a database error means no choice, and the frame stands.
-  let door: { id: string; name: string; href: string } | null = null;
+  let door: { id: string } | null = null;
   try {
     const db = await getDb();
     const id = db ? await getChosenDoor(db) : null;
-    const chosen = id ? doorById(id) : undefined;
-    if (chosen) door = { id: chosen.id, name: chosen.name, href: chosen.open(where.repo, FIRST_MESSAGE).href };
+    if (id) door = { id };
   } catch (err) {
     console.error("chosen assistant lookup failed", err);
   }
