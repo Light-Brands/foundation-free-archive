@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DEPLOY_MARK } from "@/lib/start/ready-params";
+import { DEPLOY_NONCE } from "@/lib/start/ready-params";
+import { deployUrl, START_ORIGIN } from "@/lib/start/deploy-url";
 
 const ACCOUNTS = "foundation.start.accounts";
 const DEPLOYED = "foundation.start.deployed";
@@ -24,6 +25,18 @@ function Light({ on }: { on: boolean }) {
 }
 
 const pill = "inline-flex min-h-11 items-center rounded-full px-6 font-label text-[11px] uppercase tracking-[0.15em]";
+
+// A one-time nonce binds the return trip to this browser. If anything throws, the plain link is followed and the
+// ready page stays untrusted.
+function goDeploy(e: React.MouseEvent<HTMLAnchorElement>) {
+  try {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    const n = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    window.localStorage.setItem(DEPLOY_NONCE, JSON.stringify({ n, at: Date.now() }));
+    e.preventDefault();
+    window.location.href = deployUrl({ redirect: `${START_ORIGIN}/start/ready?n=${n}` });
+  } catch { /* the link's own address is followed */ }
+}
 
 export function StartSteps({ deploy }: { deploy: string }) {
   const [accounts, setAccounts] = useState(false);
@@ -60,7 +73,7 @@ export function StartSteps({ deploy }: { deploy: string }) {
         <div>
           <h2 className="text-xl text-ink">2. Deploy</h2>
           <p className="mt-1 text-ink-muted">One button copies the command center into your GitHub, puts it live on your Vercel and gives it its own database. You choose a PIN and type your business name.</p>
-          <a href={deploy} onClick={() => { try { window.localStorage.setItem(DEPLOY_MARK, String(Date.now())); } catch { /* fine */ } }} className={`${pill} mt-4 bg-highlight text-on-highlight`}>
+          <a href={deploy} onClick={goDeploy} className={`${pill} mt-4 bg-highlight text-on-highlight`}>
             Deploy my command center
           </a>
         </div>

@@ -19,4 +19,8 @@ describe("deployUrl", () => {
   it("returns to the ready page", () => {
     expect(u.searchParams.get("redirect-url")).toBe("https://foundation.lightbrands.ai/start/ready");
   });
+  it("keeps a nonce inside the redirect address exactly", () => {
+    const r = new URL(deployUrl({ redirect: "https://foundation.lightbrands.ai/start/ready?n=abc" }));
+    expect(r.searchParams.get("redirect-url")).toBe("https://foundation.lightbrands.ai/start/ready?n=abc");
+  });
 });

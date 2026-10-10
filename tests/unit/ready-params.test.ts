@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readyParams, deployTrusted, fromVercel } from "@/lib/start/ready-params";
+import { readyParams, nonceTrusted } from "@/lib/start/ready-params";
 
 describe("readyParams", () => {
   it("reads what Vercel appends", () => {
@@ -9,7 +9,7 @@ describe("readyParams", () => {
       "repository-url": "https://github.com/harbor-studio/command-center",
       "project-dashboard-url": "https://vercel.com/harbor/command-center",
     });
-    expect(r).toEqual({ projectName: "command-center", siteUrl: "https://command-center-abc.vercel.app", repo: "harbor-studio/command-center", dashboardUrl: "https://vercel.com/harbor/command-center" });
+    expect(r).toEqual({ projectName: "command-center", siteUrl: "https://command-center-abc.vercel.app", repo: "harbor-studio/command-center", dashboardUrl: "https://vercel.com/harbor/command-center", n: null });
   });
   it("drops a repository that is not on GitHub", () => {
     expect(readyParams({ "repository-url": "https://evil.example/x/y" }).repo).toBeNull();
@@ -39,27 +39,31 @@ describe("readyParams", () => {
   });
 });
 
-describe("deployTrusted", () => {
-  const now = 10_000_000_000;
-  it("trusts a Deploy click under 60 minutes old", () => {
-    expect(deployTrusted(String(now - 59 * 60_000), now)).toBe(true);
-  });
-  it("does not trust a missing, old, future or garbled marker", () => {
-    expect(deployTrusted(null, now)).toBe(false);
-    expect(deployTrusted(String(now - 61 * 60_000), now)).toBe(false);
-    expect(deployTrusted(String(now + 60_000), now)).toBe(false);
-    expect(deployTrusted("abc", now)).toBe(false);
+describe("readyParams nonce", () => {
+  it("reads a 32 hex character n and drops anything else", () => {
+    expect(readyParams({ n: "0123456789abcdef0123456789abcdef" }).n).toBe("0123456789abcdef0123456789abcdef");
+    expect(readyParams({ n: "ABC" }).n).toBeNull();
+    expect(readyParams({ n: "0123456789abcdef0123456789abcdeg" }).n).toBeNull();
+    expect(readyParams({}).n).toBeNull();
   });
 });
 
-describe("fromVercel", () => {
-  it("accepts https vercel.com and its subdomains", () => {
-    expect(fromVercel("https://vercel.com/new/clone?x=1")).toBe(true);
-    expect(fromVercel("https://www.vercel.com/")).toBe(true);
+describe("nonceTrusted", () => {
+  const now = 10_000_000_000;
+  const n = "0123456789abcdef0123456789abcdef";
+  const stored = (at: number, v = n) => JSON.stringify({ n: v, at });
+  it("trusts a matching fresh nonce", () => {
+    expect(nonceTrusted(stored(now - 59 * 60_000), n, now)).toBe(true);
   });
-  it("rejects everything else", () => {
-    for (const r of ["", "https://evil.vercel.app/", "https://vercel.com.evil.example/", "http://vercel.com/", "garbage", "https://notvercel.com/"]) {
-      expect(fromVercel(r)).toBe(false);
-    }
+  it("does not trust a mismatch, a missing n, or missing or garbled storage", () => {
+    expect(nonceTrusted(stored(now - 1000, "f".repeat(32)), n, now)).toBe(false);
+    expect(nonceTrusted(stored(now - 1000), null, now)).toBe(false);
+    expect(nonceTrusted(null, n, now)).toBe(false);
+    expect(nonceTrusted("garbage", n, now)).toBe(false);
+    expect(nonceTrusted(JSON.stringify({ n }), n, now)).toBe(false);
+  });
+  it("does not trust an expired or future nonce", () => {
+    expect(nonceTrusted(stored(now - 61 * 60_000), n, now)).toBe(false);
+    expect(nonceTrusted(stored(now + 60_000), n, now)).toBe(false);
   });
 });

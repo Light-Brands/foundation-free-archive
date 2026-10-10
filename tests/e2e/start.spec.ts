@@ -21,42 +21,54 @@ test("a crafted link with no Deploy click shows no site link and no attacker rep
   await expect(page.getByRole("link", { name: "Find your command center on Vercel" })).toHaveAttribute("href", "https://vercel.com/dashboard");
 });
 
-test("after pressing Deploy, the ready page opens the member's site and repository in the Claude door", async ({ page }) => {
-  await page.route("https://vercel.com/**", (route) => route.abort());
+// Press Deploy with the Vercel navigation intercepted, and return the address Vercel would send the member back to,
+// pointed at the local server, with the params Vercel appends.
+async function pressDeploy(page: import("@playwright/test").Page): Promise<string> {
+  let redirect = "";
+  await page.route("https://vercel.com/**", (route) => {
+    redirect = new URL(route.request().url()).searchParams.get("redirect-url") ?? "";
+    return route.abort();
+  });
   await page.goto(`${BASE}/start`);
   await page.getByRole("link", { name: /deploy/i }).click().catch(() => {});
-  await page.goto(GOOD, { referer: "https://vercel.com/" });
+  await expect.poll(() => redirect).not.toBe("");
+  const u = new URL(redirect);
+  expect(u.searchParams.get("n")).toMatch(/^[0-9a-f]{32}$/);
+  const back = new URL(`${BASE}${u.pathname}${u.search}`);
+  back.searchParams.set("deployment-url", "command-center-abc.vercel.app");
+  back.searchParams.set("repository-url", "https://github.com/harbor-studio/command-center");
+  return back.toString();
+}
+
+test("the genuine return opens the member's site and repository in the Claude door, once", async ({ page }) => {
+  const back = await pressDeploy(page);
+  await page.goto(back);
   await expect(page.getByRole("link", { name: "Open my command center" })).toHaveAttribute("href", "https://command-center-abc.vercel.app");
   await expect(page.getByText("Check this is yours.")).toBeVisible();
   const claude = await page.getByRole("link", { name: "Open in Claude" }).getAttribute("href");
   expect(new URL(claude!).searchParams.get("repositories")).toBe("harbor-studio/command-center");
-});
-
-test("a fresh Deploy click without a Vercel referrer stays untrusted", async ({ page }) => {
-  await page.route("https://vercel.com/**", (route) => route.abort());
-  await page.goto(`${BASE}/start`);
-  await page.getByRole("link", { name: /deploy/i }).click().catch(() => {});
-  await page.goto(GOOD);
+  await page.goto(back);
   await expect(page.getByRole("heading", { name: "Find your command center" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open my command center" })).toHaveCount(0);
 });
 
-test("the Deploy click counts once", async ({ page }) => {
-  await page.route("https://vercel.com/**", (route) => route.abort());
-  await page.goto(`${BASE}/start`);
-  await page.getByRole("link", { name: /deploy/i }).click().catch(() => {});
-  await page.goto(GOOD, { referer: "https://vercel.com/" });
-  await expect(page.getByRole("link", { name: "Open my command center" })).toBeVisible();
-  await page.goto(PHISH, { referer: "https://vercel.com/" });
-  await expect(page.getByRole("heading", { name: "Find your command center" })).toBeVisible();
-  await expect(page.locator("a[href*='phish.vercel.app']")).toHaveCount(0);
+test("after a real Deploy click, a crafted link with a wrong or missing n is untrusted", async ({ page }) => {
+  await pressDeploy(page);
+  for (const url of [PHISH, `${PHISH}&n=${"a".repeat(32)}`]) {
+    await page.goto(url);
+    await expect(page.getByRole("heading", { name: "Find your command center" })).toBeVisible();
+    await expect(page.locator("a[href*='phish.vercel.app']")).toHaveCount(0);
+    const hrefs = await page.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
+    expect(hrefs.some((h) => decodeURIComponent(h).includes("attacker/evil"))).toBe(false);
+  }
 });
 
-test("a Deploy click older than 60 minutes is untrusted", async ({ browser }) => {
+test("a nonce older than 60 minutes is untrusted", async ({ browser }) => {
+  const n = "0123456789abcdef0123456789abcdef";
   const ctx = await browser.newContext();
-  await ctx.addInitScript((t) => { try { window.localStorage.setItem("foundation.start.deployClickedAt", String(t)); } catch {} }, Date.now() - 61 * 60_000);
+  await ctx.addInitScript(([k, v]) => { try { window.localStorage.setItem(k, v); } catch {} }, ["foundation.start.deployNonce", JSON.stringify({ n, at: Date.now() - 61 * 60_000 })]);
   const page = await ctx.newPage();
-  await page.goto(GOOD);
+  await page.goto(`${GOOD}&n=${n}`);
   await expect(page.getByRole("heading", { name: "Find your command center" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open my command center" })).toHaveCount(0);
   await ctx.close();

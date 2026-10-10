@@ -1,28 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AssistantDoors } from "@/components/AssistantDoors";
-import { DEPLOY_MARK, deployTrusted, fromVercel } from "@/lib/start/ready-params";
+import { DEPLOY_NONCE, nonceTrusted } from "@/lib/start/ready-params";
 
-type Props = { siteUrl: string | null; dashboardUrl: string | null; repo: string | null };
+type Props = { n: string | null; siteUrl: string | null; dashboardUrl: string | null; repo: string | null };
 
 const big = "mt-6 inline-flex min-h-12 items-center rounded-full bg-highlight px-8 font-label text-[11px] uppercase tracking-[0.15em] text-on-highlight";
 
 // Anyone can craft a /start/ready link. The returned values are used only when this browser pressed Deploy on
-// /start within the last hour. Until that check passes, the page renders the safe fallback, also in server HTML.
-export function ReadyView({ siteUrl, dashboardUrl, repo }: Props) {
+// /start and came back with that click's one-time nonce. Until that check passes, the page renders the safe fallback, also in server HTML.
+export function ReadyView({ n, siteUrl, dashboardUrl, repo }: Props) {
   const [trusted, setTrusted] = useState(false);
+  const ran = useRef(false);
 
   useEffect(() => {
+    if (ran.current) return; // evaluate once per mount, so dev double effects do not consume the nonce twice
+    ran.current = true;
     let ok = false;
-    // One use: the genuine redirect from Vercel arrives first, so a later crafted link finds no marker.
+    // One use: the nonce is removed whether or not it matched, so a replayed link finds nothing.
     try {
-      ok = deployTrusted(window.localStorage.getItem(DEPLOY_MARK)) && fromVercel(document.referrer);
+      ok = nonceTrusted(window.localStorage.getItem(DEPLOY_NONCE), n);
     } catch { /* untrusted */ }
-    try { window.localStorage.removeItem(DEPLOY_MARK); } catch { /* fine */ }
+    try { window.localStorage.removeItem(DEPLOY_NONCE); } catch { /* fine */ }
     setTrusted(ok);
     if (ok) { try { window.localStorage.setItem("foundation.start.deployed", "1"); } catch { /* fine */ } }
-  }, []);
+  }, [n]);
 
   if (!trusted) {
     return (

@@ -16,7 +16,7 @@ export default async function ReadyPage({ searchParams }: { searchParams: Promis
   return (
     <main className="public mx-auto min-h-dvh max-w-2xl px-5 py-16">
       <p className="kicker">Foundation</p>
-      <ReadyView siteUrl={r.siteUrl} dashboardUrl={r.dashboardUrl} repo={r.repo} />
+      <ReadyView n={r.n} siteUrl={r.siteUrl} dashboardUrl={r.dashboardUrl} repo={r.repo} />
     </main>
   );
 }
