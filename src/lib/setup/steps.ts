@@ -37,11 +37,13 @@ export function stackStatus(env: Record<string, string | undefined>, facts: { st
 
   // A deployed copy cannot detect a local Claude setup, so the highlight stays on Claude until a later phase detects it through the Dojo key.
   // The one next step: Claude while it is not done, else the first available step not done.
-  const candidates = base.filter((s) => s.prompt && !doneIds.has(s.id));
-  const next = candidates.find((s) => s.id === "claude") ?? candidates[0];
+  // On Vercel the local copy is optional, so it never takes the highlight.
+  const candidates = base.filter((s) => s.prompt && !doneIds.has(s.id) && !(onVercel && s.id === "claude"));
+  const next = (!onVercel && candidates.find((s) => s.id === "claude")) || candidates[0];
 
   return base.map((s) => ({
     ...s,
+    ...(onVercel && s.id === "claude" ? { label: "Put it on my computer", unlocks: "Optional: your assistant walks you through a copy on your own computer, for working offline." } : {}),
     status: doneIds.has(s.id) ? "done" : s.id === next?.id ? "next" : "later",
   }));
 }

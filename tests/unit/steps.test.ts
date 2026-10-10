@@ -10,10 +10,10 @@ describe("stackStatus", () => {
       ["github", "vercel", "database", "owner", "domain", "email", "claude", "dojo"],
     );
   });
-  it("on a fresh Vercel deploy, GitHub and Vercel are done and running locally is the next win", () => {
+  it("on a fresh Vercel deploy, GitHub and Vercel are done and putting it on your computer waits", () => {
     const steps = stackStatus({ VERCEL: "1", VERCEL_GIT_REPO_SLUG: "command-center", VERCEL_PROJECT_PRODUCTION_URL: "cc.vercel.app" }, { storage: "preview" });
     expect(ids(steps).slice(0, 3)).toEqual(["github:done", "vercel:done", "database:later"]);
-    expect(steps.find((s) => s.id === "claude")!.status).toBe("next");
+    expect(steps.find((s) => s.id === "claude")!.status).toBe("later");
   });
   it("marks a custom domain done when production is off vercel.app", () => {
     const steps = stackStatus({ VERCEL: "1", VERCEL_PROJECT_PRODUCTION_URL: "command.harbor.studio" }, { storage: "preview" });
@@ -57,5 +57,19 @@ describe("Set up reads connection status from the table", () => {
     const db = steps.find((s) => s.id === "database")!;
     expect(db.label).toBe("Database");
     expect(db.unlocks).toContain("Neon");
+  });
+});
+
+describe("Put it on my computer on Vercel", () => {
+  const env = { VERCEL: "1", VERCEL_GIT_REPO_SLUG: "command-center", VERCEL_PROJECT_PRODUCTION_URL: "cc.vercel.app" };
+  it("is later, never next, and the next step is the first other unfinished step", () => {
+    const steps = stackStatus(env, { storage: "preview" });
+    const claude = steps.find((s) => s.id === "claude")!;
+    expect(claude.status).toBe("later");
+    expect(claude.label).toBe("Put it on my computer");
+    expect(claude.unlocks).toBe("Optional: your assistant walks you through a copy on your own computer, for working offline.");
+    const nexts = steps.filter((s) => s.status === "next");
+    expect(nexts).toHaveLength(1);
+    expect(nexts[0]!.id).toBe("domain");
   });
 });

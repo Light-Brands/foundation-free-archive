@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore }
 import { createPortal } from "react-dom";
 import { CopyButton } from "@/components/CopyButton";
 import { Check, ChevronDown, Folder, GitBranch, Sparkles } from "@/components/frame/icons";
-import { useRepo } from "@/components/RepoProvider";
+import { useRepo, type ChosenDoor } from "@/components/RepoProvider";
 import { LIMIT, openInLink, TARGETS, TARGET_HINT, TARGET_LABEL, type Target } from "@/lib/claude/open-in";
 import { markOpened, readDefault, readFolder, writeDefault, writeFolder } from "@/lib/claude/default";
 import { browserStore, notify, subscribe } from "@/lib/claude/browser-store";
@@ -40,7 +40,7 @@ const MENU_CAP = 512;
  * Nothing is sent: the owner reads the prompt and presses Enter. learn=false hides the setup link before sign-in;
  * align="right" always anchors the picker to the chevron, otherwise it anchors there when the page has room.
  */
-export function OpenIn({ prompt, primary = false, learn = true, align = "left", compact = false, label: mainLabel, icon = false, defaultOpen = false, copyInMenu = false, extra, line = "full", webReason, className }: {
+export function OpenIn({ prompt, primary = false, learn = true, align = "left", compact = false, label: mainLabel, icon = false, defaultOpen = false, copyInMenu = false, extra, line = "full", webReason, className, door: doorProp }: {
   prompt: string; primary?: boolean; learn?: boolean; align?: "left" | "right";
   /** Compact: the main part reads the label (Claude by default), and Copy and the repo line move into the menu. */
   compact?: boolean; label?: string;
@@ -58,8 +58,12 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
   webReason?: string;
   /** The wrapper's class. "contents" lets a card's grid place the button row and the repo line. */
   className?: string;
+  /** The assistant the owner chose. Anything but Claude leads the button and the menu; Claude's targets stay in the menu. */
+  door?: ChosenDoor | null;
 }) {
-  const { repo, folder: provided, label: repoLabel } = useRepo();
+  const { repo, folder: provided, label: repoLabel, door: ctxDoor } = useRepo();
+  const chosenDoor = doorProp ?? ctxDoor ?? null;
+  const other = chosenDoor && chosenDoor.id !== "claude" ? chosenDoor : null;
   const savedTarget = useSyncExternalStore(subscribe, readTarget, serverTarget);
   const savedFolder = useSyncExternalStore(subscribe, readStoredFolder, serverFolder);
   const narrow = useSyncExternalStore(subscribeNarrow, readNarrow, serverNarrow);
@@ -220,7 +224,7 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
   };
 
   const look = primary ? "btn-primary" : "btn-quiet";
-  const text = compact ? (mainLabel ?? "Claude") : `Open in ${TARGET_LABEL[target]}`;
+  const text = other ? (compact ? (mainLabel ?? other.name) : `Open in ${other.name}`) : compact ? (mainLabel ?? "Claude") : `Open in ${TARGET_LABEL[target]}`;
   // The door's buttons keep the 44px tap floor on a desk too; the top bar stays dense.
   const size = compact ? " btn-sm" : " md:min-h-11";
   const askFolder = !folder && target !== "web";
@@ -277,9 +281,18 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
         </div>
       )}
       <ul id={menuId} role="menu" aria-label="Open in" className="divide-y divide-admin-line" onKeyDown={onMenuKey}>
+        {other && (
+          <li role="none" className="py-0.5">
+            <a role="menuitem" href={other.href} target="_blank" rel="noreferrer" onClick={opened}
+              className="menu-row grid min-h-11 w-full grid-cols-[1rem_1fr] gap-x-2.5 rounded-control px-2.5 py-2 text-left text-sm text-admin-ink">
+              <span aria-hidden />
+              <span className="font-medium">Open in {other.name}</span>
+            </a>
+          </li>
+        )}
         {TARGETS.map((t) => {
           const built = openInLink(t, prompt, where);
-          const checked = t === target;
+          const checked = !other && t === target;
           const needsFolder = !built.ok && t !== "web" && !folder && prompt.length <= LIMIT[t];
           return (
             <li key={t} role="none" className="py-0.5">
@@ -323,7 +336,9 @@ export function OpenIn({ prompt, primary = false, learn = true, align = "left", 
     <div className={className} onKeyDown={onRootKey} onBlur={onBlur}>
       <div className="flex flex-wrap items-center gap-3">
         <div ref={anchor} className={`${asIcon ? "" : "relative "}inline-flex items-stretch`}>
-          {main.ok ? (
+          {other ? (
+            <a ref={mainRef} href={other.href} target="_blank" rel="noreferrer" onClick={opened} className={`${look} rounded-r-none${size}${asIcon ? " min-h-11 min-w-11 justify-center px-2" : ""}`} {...mainName}>{mainBody}</a>
+          ) : main.ok ? (
             <a ref={mainRef} href={main.href} onClick={opened} className={`${look} rounded-r-none${size}${asIcon ? " min-h-11 min-w-11 justify-center px-2" : ""}`} {...mainName}>{mainBody}</a>
           ) : (
             <button

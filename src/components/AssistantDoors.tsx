@@ -1,8 +1,9 @@
+import { ChooseDoorForm, type ChooseAction } from "@/components/ChooseDoorForm";
 import { COST_LESSON, DOORS, FIRST_MESSAGE, type Door, type DoorId } from "@/lib/assistants/doors";
 
-type Props = { repo: string | null; chosen: DoorId | null };
+type Props = { repo: string | null; chosen: DoorId | null; /** A server action that saves the choice; when given, each card offers "Make this my assistant". */ choose?: ChooseAction };
 
-function Card({ door, repo, chosen, large }: { door: Door; repo: string | null; chosen: boolean; large: boolean }) {
+function Card({ door, repo, chosen, large, choose }: { door: Door; repo: string | null; chosen: boolean; large: boolean; choose?: ChooseAction }) {
   const { href, prefilled } = door.open(repo, FIRST_MESSAGE);
   return (
     <li className={`rounded-control border border-admin-line bg-admin-hover ${large ? "p-5" : "p-4"}`}>
@@ -33,12 +34,15 @@ function Card({ door, repo, chosen, large }: { door: Door; repo: string | null; 
       >
         Open in {door.name}
       </a>
+      {choose && !chosen ? (
+        <ChooseDoorForm door={door.id} action={choose} />
+      ) : null}
       {prefilled ? null : <p className="text-xs text-admin-muted">Choose your command-center repository when it asks.</p>}
     </li>
   );
 }
 
-export function AssistantDoors({ repo, chosen }: Props) {
+export function AssistantDoors({ repo, chosen, choose }: Props) {
   const top = DOORS.filter((d) => d.placement === "top");
   const strong = DOORS.filter((d) => d.placement === "strong");
   const more = DOORS.filter((d) => d.placement === "more");
@@ -50,11 +54,11 @@ export function AssistantDoors({ repo, chosen }: Props) {
       <h2 className="text-lg text-admin-ink">Pick your direction</h2>
       <p className="text-sm text-admin-muted">If you already use an assistant, start there. If not, we recommend a frontier model.</p>
       <ul className="space-y-3">
-        {top.map((d) => <Card key={d.id} door={d} repo={repo} chosen={chosen === d.id} large />)}
-        {strong.map((d) => <Card key={d.id} door={d} repo={repo} chosen={chosen === d.id} large />)}
+        {top.map((d) => <Card key={d.id} door={d} repo={repo} chosen={chosen === d.id} large choose={choose} />)}
+        {strong.map((d) => <Card key={d.id} door={d} repo={repo} chosen={chosen === d.id} large choose={choose} />)}
       </ul>
       <ul className="grid gap-3 sm:grid-cols-3">
-        {more.map((d) => <Card key={d.id} door={d} repo={repo} chosen={chosen === d.id} large={false} />)}
+        {more.map((d) => <Card key={d.id} door={d} repo={repo} chosen={chosen === d.id} large={false} choose={choose} />)}
       </ul>
     </section>
   );

@@ -99,3 +99,34 @@ describe("OpenIn, design round", () => {
     expect(menu()).toContain("overflow-y-auto");
   });
 });
+
+describe("OpenIn follows the chosen assistant", () => {
+  const where = { repo: "harbor-studio/command-center", folder: "/Users/jo/harbor", label: "command-center" };
+  const door = { id: "codex", name: "Codex", href: "https://example.test/codex" };
+  const render = (extra: object = {}) => renderToStaticMarkup(createElement(RepoProvider, { value: where },
+    createElement(OpenIn, { prompt: "Sage, hello.", defaultOpen: true, ...extra })));
+
+  it("leads with Open in the chosen door and keeps the three Claude targets in the menu", () => {
+    const out = render({ door });
+    expect(out).toMatch(/<a[^>]*href="https:\/\/example\.test\/codex"[^>]*>Open in Codex<\/a>/);
+    expect(out).toContain('target="_blank"');
+    expect(out).toContain('rel="noreferrer"');
+    expect(out).toContain("Claude Desktop");
+    expect(out).toContain("claude.ai/code");
+    expect(out).toContain("Terminal");
+    const menu = out.slice(out.indexOf('role="menu"'));
+    expect(menu).toContain("Open in Codex");
+    expect(menu.indexOf("Open in Codex")).toBeLessThan(menu.indexOf("Claude Desktop"));
+  });
+  it("reads the door from the repo context too", () => {
+    const out = renderToStaticMarkup(createElement(RepoProvider, { value: { ...where, door } },
+      createElement(OpenIn, { prompt: "x" })));
+    expect(out).toContain("Open in Codex");
+  });
+  it("with no door, or Claude as the door, behaves as before", () => {
+    const plain = render();
+    expect(render({ door: { id: "claude", name: "Claude", href: "https://claude.ai/code" } })).toBe(plain);
+    expect(plain).toContain("Open in Claude Desktop");
+    expect(plain).not.toContain("Open in Codex");
+  });
+});
