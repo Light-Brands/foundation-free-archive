@@ -19,4 +19,4 @@ These are the rules every builder follows in this repository, human or Claude. E
 
 - **Read the file for your topic before you change code in it.** Each file is short on purpose. Why: a rule you have not read cannot guide the change you are making.
 - **Change a standard with a pull request that also changes the code or test that enforces it.** A rule with nothing behind it drifts from the code within weeks. Why: a standard and its enforcement have to move together or the standard stops being true.
-- **Add a new standards file to this index and to the Standards section of `CLAUDE.md` in the same change.** A test fails when a file is missing from either place. Why: a standard nobody can find does not get followed.
+- **Add a new standards file to this index and to the Standards section of `AGENTS.md` in the same change.** A test fails when a file is missing from either place. Why: a standard nobody can find does not get followed.

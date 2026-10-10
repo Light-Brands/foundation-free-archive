@@ -2,7 +2,7 @@
 
 Paste this into Claude Code inside your command center folder, or into Claude Desktop with the folder open.
 
-Read CLAUDE.md in this project. Then look at my command center and tell me, in plain words:
+Read AGENTS.md in this project. Then look at my command center and tell me, in plain words:
 
 1. If your command center folder is open in Claude Code, first, before any other work, run `git status` and show me what setup changed: key/key.yaml, key/knowledge/context-block.yaml, key/knowledge/system.md, and anything my Preferences save changed. When I say yes, commit those files by name as one commit with the message `chore: set up <business>`, where `<business>` is my business name. Each time I press Save in Preferences after that, commit key/key.yaml and key/knowledge/context-block.yaml by name as one commit with the message `chore: business facts`.
 2. What is running today.

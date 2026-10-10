@@ -22,9 +22,9 @@ describe("the coding standards", () => {
     expect(onDisk().sort()).toEqual(l);
   });
 
-  it("is linked from CLAUDE.md, file by file", () => {
-    const claude = readFileSync(path.join(ROOT, "CLAUDE.md"), "utf8");
-    for (const f of ["README.md", ...onDisk()]) expect(claude, `CLAUDE.md must link docs/standards/${f}`).toContain(`docs/standards/${f}`);
+  it("is linked from AGENTS.md, file by file", () => {
+    const claude = readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");
+    for (const f of ["README.md", ...onDisk()]) expect(claude, `AGENTS.md must link docs/standards/${f}`).toContain(`docs/standards/${f}`);
   });
 
   it("holds no long or short dash characters", () => {
@@ -49,7 +49,7 @@ describe("the coding standards", () => {
 });
 
 describe("a Ninja framework run commits once", () => {
-  for (const f of ["CLAUDE.md", "docs/standards/commits.md", "docs/standards/log.md"]) {
+  for (const f of ["AGENTS.md", "docs/standards/commits.md", "docs/standards/log.md"]) {
     it(`${f} gives a run one work commit on its run branch, one log-only commit, and main only on the owner's yes`, () => {
       const text = readFileSync(path.join(ROOT, f), "utf8");
       expect(text).toContain("run/<date>-<verb>-<entry with / as ->");
@@ -68,7 +68,7 @@ describe("a Ninja framework run commits once", () => {
 
 describe("folders the dictionary and remove own", () => {
   const text = (f: string) => readFileSync(path.join(ROOT, f), "utf8");
-  for (const f of ["CLAUDE.md", "docs/standards/layout.md"]) {
+  for (const f of ["AGENTS.md", "docs/standards/layout.md"]) {
     it(`${f} reserves .claude/agents/crew-*.md for the dictionary's build crew`, () => {
       expect(text(f)).toMatch(/`\.claude\/agents\/crew-\*\.md`[^.]*reserved for the dictionary's build crew[^.]*replaced on every dictionary update/);
       expect(text(f)).toMatch(/a member's own agents use any other name/i);

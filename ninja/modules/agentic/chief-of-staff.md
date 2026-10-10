@@ -161,7 +161,7 @@ Not part of this entry. Your chief of staff reads only what is installed in your
 
 **Setup.** The charter is written, the command center is running, and the owner is signed in.
 
-**The fresh conversation.** The owner presses the Claude button in the top bar, which opens their default door on the Foundation with "<the name>, read CLAUDE.md and ninja/library.md..." already typed. The owner checks the repository or folder and presses Enter, then asks: "<the name>, tell me what you know about <the business> and what your role is." The owner comes back to the run's chat and says what the answer was, and the run waits until they do.
+**The fresh conversation.** The owner presses the Claude button in the top bar, which opens their default door on the Foundation with "<the name>, read AGENTS.md and ninja/library.md..." already typed. The owner checks the repository or folder and presses Enter, then asks: "<the name>, tell me what you know about <the business> and what your role is." The owner comes back to the run's chat and says what the answer was, and the run waits until they do.
 
 **The rename, through both doors.** With the owner's yes, the QA lead stops the command center and runs `npm run chief -- "<a test name>"`, starts it again and checks: the Chief of staff page shows the test name, the page's prompt opens with it, and the roster row and the charter's first line carry it. Then the owner saves their real name back on the chief of staff card on Your team, and `npm run chief -- --status` prints, for Harbor Studio:
 

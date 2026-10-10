@@ -49,5 +49,5 @@ export function checkSystemPrompt(name: string): string {
 
 /** The prompt behind the Claude button in the frame: a session on the owner's own Foundation, with no page chosen. */
 export function blankSessionPrompt(name: string, business: string): string {
-  return `${name}, read CLAUDE.md and ninja/library.md. I want to work on ${business}'s command center. Ask me what I want to do.`;
+  return `${name}, read AGENTS.md and ninja/library.md. I want to work on ${business}'s command center. Ask me what I want to do.`;
 }

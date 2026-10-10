@@ -30,7 +30,7 @@ Your Setup page carries this entry as its first lesson, with a short prompt to t
 
 ## The bar
 
-The owner opens a prompt from their command center through their chosen door, sees their own Foundation named under the button and selected in Claude, reads the prompt, and presses Enter themselves. Claude answers inside their Foundation, reading its `CLAUDE.md`, and knows the business by name. The owner can say which door they use, why the repo line matters, what the warning in Terminal means, and that nothing leaves the page until they send it. When a door cannot open a prompt, the button says why in plain words and offers Copy instead, and the owner is never left with a link that opens the wrong place.
+The owner opens a prompt from their command center through their chosen door, sees their own Foundation named under the button and selected in Claude, reads the prompt, and presses Enter themselves. Claude answers inside their Foundation, reading its `AGENTS.md`, and knows the business by name. The owner can say which door they use, why the repo line matters, what the warning in Terminal means, and that nothing leaves the page until they send it. When a door cannot open a prompt, the button says why in plain words and offers Copy instead, and the owner is never left with a link that opens the wrong place.
 
 ## Depth tiers
 
@@ -180,7 +180,7 @@ When the command center does not know your repository yet, the menu says so: "Yo
 
 **The Claude button.** The Claude button in the top bar, and in the header on your phone, opens your default door on your Foundation with one short line already typed:
 
-> <your chief of staff>, read CLAUDE.md and ninja/library.md. I want to work on <your business>'s command center. Ask me what I want to do.
+> <your chief of staff>, read AGENTS.md and ninja/library.md. I want to work on <your business>'s command center. Ask me what I want to do.
 
 The line starts with the name you gave your chief of staff, set on [Your team](../modules/agentic/agents.md), or with Claude until you choose one, and it names your business as your profile has it. Press Enter, and Claude reads your Foundation's instructions and the dictionary's library, then asks what you want to work on. Use it when you want to ask Claude something of your own: a question about your business, a change to a page, a "Check my system". Everything in this entry holds for it too. Check the repository or folder, read the line, then press Enter.
 

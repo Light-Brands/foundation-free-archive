@@ -2,7 +2,7 @@
 
 Every folder has one job. Put a file where its job is listed, and never where the "never" says.
 
-- `CLAUDE.md`, `AGENTS.md`: the builder rules. Short, pointing to `docs/standards/`. Never long explanations that belong in a standards file.
+- `AGENTS.md`, `CLAUDE.md`: the builder rules, held in `AGENTS.md`; `CLAUDE.md` imports it. Short, pointing to `docs/standards/`. Never long explanations that belong in a standards file.
 - `docs/standards/`: the coding standards. Never member-facing steps or business facts.
 - `key/`: the business's knowledge, roles and skills, kept in one folder. Never customer details, business records or secrets.
   - `key/key.yaml`: the ring, the list of the roles, skills, apps and routines.

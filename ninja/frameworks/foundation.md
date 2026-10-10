@@ -166,7 +166,7 @@ Always run the tools through npm, because the build secret is made before `dev`,
 
 [The Ninja home](../foundation/ninja-home.md) has the same steps with their reasons.
 
-**The first session (Complete).** In Claude Code inside the command center folder, or Claude Desktop with the folder open, the assistant reads `CLAUDE.md`, then says in plain words what is running today, which setup step is next and what it gives the business, and, after asking about the business one question at a time, which three parts of it would give the most time back first. From here the dictionary is inside the Foundation, in its `ninja/` folder, so any request in that folder works without naming the Dojo.
+**The first session (Complete).** In Claude Code inside the command center folder, or Claude Desktop with the folder open, the assistant reads `AGENTS.md`, then says in plain words what is running today, which setup step is next and what it gives the business, and, after asking about the business one question at a time, which three parts of it would give the most time back first. From here the dictionary is inside the Foundation, in its `ninja/` folder, so any request in that folder works without naming the Dojo.
 
 **Your own address (Mastery).** The owner adds a subdomain such as command.yourbusiness.com in Vercel, Settings, Domains. Vercel shows a DNS record: its type, name and value, read back in plain words. The owner adds it at their domain provider, waits a few minutes, and presses Refresh in Vercel until it shows Valid Configuration.
 
